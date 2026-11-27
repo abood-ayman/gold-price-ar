@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حاسبة سعر الذهب | أداة مجانية</title>
+<meta name="description" content="احسب قيمة ذهبك من سعر الجرام الذي تعرفه: حوّل بين العيارات، أضف المصنعية، واعرف قيمة إعادة البيع. تعمل على جهازك دون إرسال أي بيانات.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Tahoma,'Segoe UI',Arial,sans-serif;background:#f1f5f9;color:#1e293b;line-height:1.7;min-height:100vh;display:flex;flex-direction:column}
+header{background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;padding:1.6rem 1rem;text-align:center}
+header h1{font-size:1.5rem}
+.tagline{opacity:.92;font-size:.95rem;margin-top:.25rem}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:1rem}
+.card{background:#fff;border-radius:14px;padding:1.25rem;box-shadow:0 1px 4px rgba(15,23,42,.08);margin-bottom:1rem}
+.card h2{font-size:1.1rem;margin-bottom:.4rem;color:#0f766e}
+label{display:block;font-weight:700;margin:.75rem 0 .3rem}
+input,select,textarea{width:100%;padding:.7rem .8rem;border:1.5px solid #cbd5e1;border-radius:10px;font-size:1rem;font-family:inherit;background:#fff;color:#1e293b}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#0f766e;box-shadow:0 0 0 3px rgba(20,184,166,.18)}
+.row{display:flex;gap:.6rem}
+.row>*{flex:1;min-width:0}
+button{display:inline-block;width:100%;padding:.8rem;border:0;border-radius:10px;background:#0f766e;color:#fff;font-size:1.05rem;font-weight:700;cursor:pointer;font-family:inherit;margin-top:1rem}
+button:hover{background:#115e59}
+button.ghost{background:#e2e8f0;color:#1e293b}
+.result{background:#ecfdf5;border:1.5px solid #6ee7b7;border-radius:10px;padding:1rem;margin-top:1rem;font-size:1.05rem;word-break:break-word}
+.result b{color:#047857}
+.result.warn{background:#fffbeb;border-color:#fcd34d}
+.result.warn b{color:#b45309}
+.result.bad{background:#fef2f2;border-color:#fca5a5}
+.result.bad b{color:#b91c1c}
+.muted{color:#64748b;font-size:.85rem}
+footer{background:#0f172a;color:#94a3b8;text-align:center;padding:1.2rem 1rem;font-size:.85rem;line-height:1.9}
+footer a{color:#5eead4}
+table{width:100%;border-collapse:collapse;margin-top:.5rem}
+th,td{padding:.5rem;border-bottom:1px solid #e2e8f0;text-align:right;font-size:.95rem}
+.big{font-size:1.6rem;font-weight:800}
+.hidden{display:none}
+.chk{display:flex;align-items:center;gap:.5rem;margin:.3rem 0}
+.chk input{width:auto}
+.result ul{list-style:none;padding:0;margin:.6rem 0 0}
+.result li{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;padding:.35rem 0;border-bottom:1px dashed #d1fae5}
+.result li:last-child{border-bottom:0}
+.result li span{color:#334155}
+.result li b{white-space:nowrap}
+
+</style>
+</head>
+<body>
+<header>
+<h1>حاسبة سعر الذهب</h1>
+<p class="tagline">قيمة القطعة من سعر الجرام اللي تعرفه</p>
+</header>
+<main>
+<div class="card">
+<h2>السعر والوزن</h2>
+<div class="row">
+<div>
+<label for="price">سعر الجرام (جنيه)</label>
+<input type="number" inputmode="decimal" id="price" min="0" step="0.01" placeholder="مثال: 3150">
+</div>
+<div>
+<label for="priceK">عيار هذا السعر</label>
+<select id="priceK">
+<option value="24">عيار ٢٤</option>
+<option value="21" selected>عيار ٢١</option>
+<option value="18">عيار ١٨</option>
+</select>
+</div>
+</div>
+<p class="muted">اكتب السعر من محل الصاغة أو نشرة اليوم. لا نعرض سعرًا افتراضيًا لأن السعر يتغير يوميًا.</p>
+<div class="row">
+<div>
+<label for="weight">الوزن (جرام)</label>
+<input type="number" inputmode="decimal" id="weight" min="0" step="0.01" placeholder="مثال: 10">
+</div>
+<div>
+<label for="karat">عيار القطعة</label>
+<select id="karat">
+<option value="24">عيار ٢٤</option>
+<option value="22">عيار ٢٢</option>
+<option value="21" selected>عيار ٢١</option>
+<option value="18">عيار ١٨</option>
+<option value="14">عيار ١٤</option>
+</select>
+</div>
+</div>
+<label for="making">المصنعية لكل جرام (جنيه، اختياري)</label>
+<input type="number" inputmode="decimal" id="making" min="0" step="0.01" value="0">
+<button onclick="calc()">احسب القيمة</button>
+<div id="out" class="result hidden"></div>
+</div>
+<div class="card">
+<h2>سعر الجرام بكل عيار</h2>
+<table>
+<thead><tr><th>العيار</th><th>سعر الجرام</th><th>قيمة وزنك</th></tr></thead>
+<tbody id="tbl"><tr><td colspan="3" class="muted">احسب أولًا لعرض الجدول.</td></tr></tbody>
+</table>
+</div>
+<div class="card">
+<h2>قبل أن تعتمد الرقم</h2>
+<p>الحساب يعتمد على السعر الذي تدخله أنت. لا نجلب سعرًا حيًا من السوق ولا نضمن مطابقته لسعر المحل.</p>
+<p class="muted">المصنعية تختلف بين المحلات والتصميمات وتُحسب عادة لكل جرام. وقيمة إعادة البيع (الكسر) أقل من سعر الشراء في العادة، لأن المحل يخصم المصنعية وجزءًا من السعر.</p>
+</div>
+
+</main>
+<footer>
+<p>تعمل هذه الأداة بالكامل على جهازك، ولا تُحفظ أو تُرسل أي بيانات إلى أي خادم.</p>
+<p>أداة مجانية مفتوحة المصدر · بُنيت بمساعدة أدوات ذكاء اصطناعي · <a href="https://github.com/abood-ayman/gold-price-ar">الكود على GitHub</a></p>
+</footer>
+<script>
+window.__jserrors=[];window.addEventListener('error',function(e){window.__jserrors.push(String(e.message))});
+const KARATS = [24, 22, 21, 18, 14];
+const g = id => document.getElementById(id);
+const num = id => { const v = parseFloat(g(id).value); return isNaN(v) ? 0 : v; };
+const fmt = x => x.toLocaleString('ar-EG', { maximumFractionDigits: 2 }) + ' جنيه';
+const fmtN = x => x.toLocaleString('ar-EG', { maximumFractionDigits: 2 });
+
+/* سعر جرام عيار معيّن انطلاقًا من سعر جرام عيار آخر */
+function gramPrice(quotedPrice, quotedKarat, targetKarat) {
+  return quotedPrice * targetKarat / quotedKarat;
+}
+/* قيمة القطعة: الذهب + المصنعية */
+function pieceValue(weight, perGram, makingPerGram) {
+  const gold = weight * perGram;
+  const making = weight * makingPerGram;
+  return { gold, making, total: gold + making };
+}
+
+function renderTable(quoted, qk, w) {
+  let rows = '';
+  for (const k of KARATS) {
+    const pg = gramPrice(quoted, qk, k);
+    const v = w > 0 ? pieceValue(w, pg, 0).gold : 0;
+    rows += '<tr><td>' + k.toLocaleString('ar-EG') + '</td><td>' + fmt(pg) + '</td><td>' +
+      (w > 0 ? fmt(v) : '—') + '</td></tr>';
+  }
+  g('tbl').innerHTML = rows;
+}
+
+function calc() {
+  const quoted = num('price'), qk = parseInt(g('priceK').value, 10);
+  const w = num('weight'), k = parseInt(g('karat').value, 10);
+  const mk = num('making');
+  const el = g('out');
+  el.classList.remove('hidden');
+  if (quoted <= 0) {
+    el.className = 'result warn';
+    el.innerHTML = '<p>اكتب سعر الجرام أولًا.</p>';
+    return;
+  }
+  if (w <= 0) {
+    el.className = 'result warn';
+    el.innerHTML = '<p>اكتب الوزن بالجرام.</p>';
+    return;
+  }
+  const pg = gramPrice(quoted, qk, k);
+  const v = pieceValue(w, pg, mk);
+  el.className = 'result';
+  let h = '<p class="big">الإجمالي: <b>' + fmt(v.total) + '</b></p><ul>';
+  h += '<li><span>سعر جرام عيار ' + k.toLocaleString('ar-EG') + '</span><b>' + fmt(pg) + '</b></li>';
+  h += '<li><span>قيمة الذهب (' + fmtN(w) + ' جم)</span><b>' + fmt(v.gold) + '</b></li>';
+  if (mk > 0) {
+    h += '<li><span>المصنعية (' + fmtN(w) + ' جم)</span><b>' + fmt(v.making) + '</b></li>';
+  }
+  h += '<li><span>قيمة إعادة البيع</span><b>' + fmt(v.gold) + '</b></li>';
+  h += '</ul>';
+  el.innerHTML = h;
+  renderTable(quoted, qk, w);
+}
+
+window.__test = function () {
+  const a = gramPrice(3150, 21, 24);   // 3600
+  const b = gramPrice(3150, 21, 18);   // 2700
+  const c = gramPrice(3600, 24, 21);   // 3150
+  const d = pieceValue(10, 3150, 150); // gold 31500, making 1500, total 33000
+  const e = gramPrice(2700, 18, 14);   // 2100
+  const ok = Math.abs(a - 3600) < 0.001 && Math.abs(b - 2700) < 0.001 &&
+    Math.abs(c - 3150) < 0.001 && Math.abs(e - 2100) < 0.001 &&
+    Math.abs(d.gold - 31500) < 0.001 && Math.abs(d.making - 1500) < 0.001 &&
+    Math.abs(d.total - 33000) < 0.001;
+  return { pass: ok, details: { a, b, c, e, d } };
+};
+
+window.__demo = function () {
+  g('price').value = 3150; g('priceK').value = '21';
+  g('weight').value = 10; g('karat').value = '21';
+  g('making').value = 150;
+  calc();
+};
+
+</script>
+</body>
+</html>
